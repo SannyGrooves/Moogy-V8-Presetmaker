@@ -99,12 +99,12 @@ test('safe limits: resonance at most 85%, ladder cutoff at least 200 Hz, unless 
   }
 });
 
-test('.polypreset: 776 parameters in order, read back by presetcore.js with the values written', () => {
+test('.polypreset: 792 parameters in order, read back by presetcore.js with the values written', () => {
   const settings = G.normaliseSettings({ seed: 5, amount: 0.3, layers: 3, locks: [] });
   for (const src of sources) {
     const poly = G.makePolyVariation(src, src.file, 0, { settings });
     const ids = [...poly.text.matchAll(/<P id="([^"]+)"/g)].map(m => m[1]);
-    assert.strictEqual(ids.length, 776);
+    assert.strictEqual(ids.length, 792);
     assert.ok(!ids.some(id => /^global_(output_level|clock_source|tempo|mb_)/.test(id)));
     const back = Core.fromXml(poly.text);
     assert.deepStrictEqual(back.warnings, []);
@@ -115,6 +115,23 @@ test('.polypreset: 776 parameters in order, read back by presetcore.js with the 
     // choices are stored names, never indexes
     assert.match(poly.text, /<P id="l1_osc1_wave" value="(triangle|saw|pulse)"\/>/);
   }
+});
+
+test('delay 2 keeps the safe limits; the IR reverb, which needs files on the user\'s computer, is never chosen', () => {
+  const settings = G.normaliseSettings({ seed: 21, amount: 0.5, layers: 3, locks: [], weights: { groups: { effects: 5, reverb: 5 } } });
+  let on = 0, moved = 0;
+  for (const src of sources) for (let i = 0; i < 10; ++i) {
+    const v = G.makePolyVariation(src, src.file, i, { settings }).preset.values;
+    for (let L = 1; L <= 3; ++L) {
+      const l = 'l' + L + '_delay2_';
+      on += v[l + 'on'];
+      if (v[l + 'time'] !== Core.byId[l + 'time'].def) ++moved;
+      assert.ok(v[l + 'feedback'] <= 70 && v[l + 'mix'] <= 70, 'delay 2 past its safe limits');
+    }
+    assert.strictEqual(v.global_reverb_engine, 0);
+    assert.strictEqual(v.global_reverb_ir, 1);
+  }
+  assert.ok(on > 0 && moved > 0, 'delay 2 is varied');
 });
 
 test('layer 1 of the .polypreset is the .m1p variation as the plug-in imports it', () => {
@@ -337,7 +354,7 @@ test('weights sets: EDM-weights.json holds every set; one can be picked by name'
   const House = require(path.join(root, 'tools', 'make_house_weights.js'));
   for (const n of G.setNames(w)) {
     const set = G.normaliseWeights(G.pickSet(w, n));
-    assert.strictEqual(Object.keys(set.params).length, 177, n);
+    assert.strictEqual(Object.keys(set.params).length, 185, n);
     const own = JSON.parse(fs.readFileSync(path.join(root, 'weights', House.fileName(n)), 'utf8'));
     assert.deepStrictEqual(set.params, own.params, n + ' matches its own file');
   }

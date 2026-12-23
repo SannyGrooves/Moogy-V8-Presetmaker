@@ -47,14 +47,14 @@ def unit_of(pid, mapping, choices):
         (r"^mb_ratio$", "ratio"),
         (r"^(mb_threshold|mb_knee|mb_band\d+_gain|level|output_level)$", "dB"),
         (r"^(mb_attack|mb_release)$", "s"),
-        (r"cutoff$|^lfo\d_rate$|^ring_freq$|^phaser_rate$|^chorus_rate$", "Hz"),
-        (r"^osc\d_freq$|^bend_range$|^tracker_interval$|^seq_step\d+_transpose$", "st"),
-        (r"^env\d_(delay|hold|attack|decay|release)$|^glide$|^lfo\d_(delay|fade_in|fade_out)$|^delay_time$|^reverb_decay$|^seq_slew$", "s"),
+        (r"cutoff$|^lfo\d_rate$|^ring_freq$|^phaser_rate$|^chorus_rate$|_(low|high)cut$", "Hz"),
+        (r"^osc\d_freq$|^bend_range$|^seq_step\d+_transpose$", "st"),
+        (r"^env\d_(delay|hold|attack|decay|release)$|^glide$|^lfo\d_(delay|fade_in|fade_out)$|^delay2?_time$|^reverb_decay$|^seq_slew$", "s"),
         (r"^detune$", "cents"),
         (r"^unison$", "voices"),
         (r"^tempo$", "bpm"),
         (r"^key_(low|high)$", "note"),
-        (r"^(arp_octaves|arp_length|seq_steps)$", ""),
+        (r"^(arp_octaves|arp_length|seq_steps|reverb_ir)$", ""),
     ]
     for pattern, unit in rules:
         if re.search(pattern, s):
@@ -78,7 +78,7 @@ for line in golden.splitlines():
         "preset": in_preset(pid),
     })
 
-assert len(params) == 805, f"expected 805 parameters, found {len(params)}"
+assert len(params) == 821, f"expected 821 parameters, found {len(params)}"
 
 out = here / "src" / "params.js"
 out.write_text(
@@ -86,5 +86,5 @@ out.write_text(
     "// Source: tests/golden/parameters.txt and core/src/Parameters.cpp\n"
     "var MOOGY_PARAMS = " + json.dumps(params, separators=(",", ":")) + ";\n"
     "if (typeof module !== 'undefined') module.exports = MOOGY_PARAMS;\n",
-    encoding="utf-8")
+    encoding="utf-8", newline="\n")
 print(f"wrote {out} with {len(params)} parameters ({sum(p['preset'] for p in params)} stored in presets)")

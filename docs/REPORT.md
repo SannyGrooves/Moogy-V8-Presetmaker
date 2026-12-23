@@ -103,3 +103,17 @@ higher weight moves it further (weight 3 against 0.2 on the filters). All 32 tes
 C++ validator still finds 0 failures in 1,000 variations. **Guess:** the default weights are my
 judgement of what varies musically (filters and envelopes more; tuning, voice and routing less),
 not measured; `--weights none` gives the earlier behaviour's flat weighting.
+
+## Update 23 December 2026: 821 parameters
+
+The table now matches the current Moogy-V8 1.3 source: 821 parameters, 792 of them stored in
+presets. The pattern filter and tracking oscillator are gone (30 parameters), as in the plug-in.
+New are Delay 2, low and high cuts on both delays and the reverb, and the reverb engine and
+impulse choice (46 parameters). The counts earlier in this report describe the first version.
+
+- Delay 2 follows the plug-in randomizer's limits (feedback and mix at most 70%).
+- The IR reverb is never chosen: its impulses come from a folder on the user's own computer.
+- The weights files were rebuilt. A rule such as `l?_delay_*` covers only the first delay;
+  `l?_delay*_*` covers both. Rules for the removed effects are accepted and do nothing.
+- 42 of 42 tests pass on Windows with the validator built by MSVC, including the 1,000 random
+  variations and the comparison with the plug-in's own importer.

@@ -26,7 +26,7 @@ const GENRES = {
   'Hardcore': {
     description: 'Brutal and distorted: saturation, tube and ring modulation lead, reverb and delay stay small.',
     groups: { oscillators: 1.2, filters: 1.3, envelopes: 0.8, lfos: 0.7, effects: 1.2, reverb: 0.4, tube: 1.8 },
-    params: { 'l?_*_cutoff': 1.3, 'l?_*_res': 1.2, 'l?_sat_*': 2.0, 'l?_ring_*': 1.3, 'l?_delay_mix': 0.6, 'l?_detune': 1.5 },
+    params: { 'l?_*_cutoff': 1.3, 'l?_*_res': 1.2, 'l?_sat_*': 2.0, 'l?_ring_*': 1.3, 'l?_delay*_mix': 0.6, 'l?_detune': 1.5 },
   },
   'Hip Hop': {
     description: 'Dusty lo-fi: the effect low-pass, tube and saturation vary; tuning, unison and ring mod barely.',
@@ -35,14 +35,14 @@ const GENRES = {
               'l?_osc?_freq': 0.15, 'l?_unison': 0.2, 'l?_detune': 0.8 },
   },
   'Jersey Club': {
-    description: 'Bouncy and punchy: decay and the pattern filter move, small reverb, some pitch bounce.',
+    description: 'Bouncy and punchy: decay moves most, small reverb, some pitch bounce.',
     groups: { filters: 1.2, envelopes: 1.5, lfos: 0.7, effects: 0.8, reverb: 0.5, voice: 0.4 },
-    params: { 'l?_*_cutoff': 1.2, 'l?_*_res': 1.0, 'l?_env?_decay': 1.6, 'l?_env?_attack': 0.8, 'l?_pattern_*': 1.3, 'l?_osc?_freq': 0.4 },
+    params: { 'l?_*_cutoff': 1.2, 'l?_*_res': 1.0, 'l?_env?_decay': 1.6, 'l?_env?_attack': 0.8, 'l?_osc?_freq': 0.4 },
   },
   'Melodic Techno': {
     description: 'Cosmic and evolving: filters, LFOs, routes, wavetable position, delay and reverb all move.',
     groups: { filters: 1.8, envelopes: 1.3, lfos: 1.5, routes: 1.2, effects: 1.1, reverb: 1.3, pad: 1.4 },
-    params: { 'l?_*_cutoff': 1.8, 'l?_*_res': 1.3, 'l?_osc?_position': 1.5, 'l?_delay_*': 1.4, 'l?_phaser_*': 1.2,
+    params: { 'l?_*_cutoff': 1.8, 'l?_*_res': 1.3, 'l?_osc?_position': 1.5, 'l?_delay*_*': 1.4, 'l?_phaser_*': 1.2,
               'l?_sat_*': 0.8, 'l?_osc?_freq': 0.2 },
   },
   'Old-School Rave & Jungle': {
@@ -53,13 +53,13 @@ const GENRES = {
   'Psychedelic Rock': {
     description: 'Groovy 60s colour: phaser, flanger/chorus, delay, tube and LFOs lead the variation.',
     groups: { filters: 1.2, envelopes: 0.9, lfos: 1.4, effects: 1.3, reverb: 1.2, tube: 1.6 },
-    params: { 'l?_*_cutoff': 1.2, 'l?_*_res': 1.0, 'l?_phaser_*': 1.8, 'l?_chorus_*': 1.6, 'l?_delay_*': 1.5, 'l?_sat_*': 1.4,
+    params: { 'l?_*_cutoff': 1.2, 'l?_*_res': 1.0, 'l?_phaser_*': 1.8, 'l?_chorus_*': 1.6, 'l?_delay*_*': 1.5, 'l?_sat_*': 1.4,
               'l?_ring_*': 1.2, 'l?_osc?_freq': 0.25 },
   },
   'Tech House': {
-    description: 'Groovy plucks and stabs: filter and decay move most, pattern filter and delay add groove, dry reverb.',
+    description: 'Groovy plucks and stabs: filter and decay move most, delay adds groove, dry reverb.',
     groups: { filters: 1.6, envelopes: 1.3, lfos: 0.9, effects: 1.0, reverb: 0.7 },
-    params: { 'l?_*_cutoff': 1.6, 'l?_*_res': 1.2, 'l?_env?_decay': 1.5, 'l?_pattern_*': 1.3, 'l?_delay_*': 1.2, 'l?_sat_*': 1.1,
+    params: { 'l?_*_cutoff': 1.6, 'l?_*_res': 1.2, 'l?_env?_decay': 1.5, 'l?_delay*_*': 1.2, 'l?_sat_*': 1.1,
               'l?_osc?_freq': 0.2, 'l?_unison': 0.3 },
   },
 };

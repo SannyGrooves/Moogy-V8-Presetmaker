@@ -1,5 +1,5 @@
 // Variation generator: .m1p variations (only the mapped paths change, in the file's own
-// units and forms) and full .polypreset variations (all 776 preset parameters).
+// units and forms) and full .polypreset variations (all 792 preset parameters).
 // No DOM and no file API. Same seed + same inputs + same settings = the same bytes.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports)
@@ -64,7 +64,8 @@
     groups: { oscillators: 1, mixer: 0.7, filters: 1.5, envelopes: 1.2, lfos: 1, routes: 0.7, voice: 0.5,
               layers23: 1, effects: 1, arp: 1, sequencer: 1, tube: 1, reverb: 0.8, pad: 1 },
     params: { 'l?_osc?_freq': 0.3, 'l?_osc?_octave': 0.3, 'l?_unison': 0.3, 'l?_voice_mode': 0.3,
-              'l?_tracker_interval': 0.3, 'l?_*_cutoff': 1.5, 'l?_*_res': 1.2, 'l?_env?_attack': 1.2, 'l?_env?_release': 1.2 },
+              'l?_*_cutoff': 1.5, 'l?_*_res': 1.2, 'l?_env?_attack': 1.2, 'l?_env?_release': 1.2,
+              'l?_delay*_*cut': 0.5, 'global_reverb_*cut': 0.5 },
     paths: { 'p/o?/po': 0.3, 'p/o?/oct': 0.3, 'a/mono': 0.3, 'p/mix/*/fa': 0.5, 'p/mix/*/fb': 0.5 },
   };
   const MAX_WEIGHT = 10;
@@ -233,7 +234,7 @@
     if (/^route\d+_depth$/.test(s)) return 'routes';
     if (/^(voice_mode|unison|detune|glide|bend_range)$/.test(s)) return 'voice';
     if (/^(on|level|pan|mute|solo|key_low|key_high)$/.test(s)) return 'layer';
-    if (/^(sat|fxlp|ring|phaser|delay|pattern|tracker|chorus)_/.test(s)) return 'effects';
+    if (/^(sat|fxlp|ring|phaser|delay2?|chorus)_/.test(s)) return 'effects';
     if (/^arp_/.test(s)) return 'arp';
     if (/^seq_/.test(s)) return 'sequencer';
     if (/^tube_/.test(s)) return 'tube';
@@ -244,8 +245,9 @@
   const layerOf = id => { const m = /^l(\d)_/.exec(id); return m ? Number(m[1]) : 0; };
 
   // Never changed at random: they decide whether a layer is heard at all or need data a
-  // preset made here does not have (a drawn or wavetable oscillator without its wave).
-  const NEVER = /^(l\d_(on|mute|solo|key_low|key_high|osc\d_type)|global_bend_range)$/;
+  // preset made here does not have (a drawn or wavetable oscillator without its wave; the IR
+  // reverb, which plays impulses from a folder on the user's own computer).
+  const NEVER = /^(l\d_(on|mute|solo|key_low|key_high|osc\d_type)|global_bend_range|global_reverb_(engine|ir))$/;
   // Held in safe mode: a layer's level is its loudness, which the plug-in's randomizer also leaves alone.
   const HELD_WHEN_SAFE = /^l\d_level$/;
 
@@ -263,7 +265,7 @@
       if (mode === 1) high = 1000; else low = 200;
       if (mode === 2) high = 4000;
     } else if (s === 'fxlp_cutoff') low = 500;
-    else if (/^(svf_res|ladder_res|fxlp_res|pattern_res)$/.test(s)) high = 85;
+    else if (/^(svf_res|ladder_res|fxlp_res)$/.test(s)) high = 85;
     else if (/^(svf|ladder)_env2$/.test(s)) low = -5;
     else if ((r = /^env(\d)_(hold|attack|delay)$/.exec(s))) high = r[1] === '1' ? 2 : 4;   // delay: this tool's rule
     else if ((r = /^env(\d)_decay$/.exec(s))) { if (r[1] === '1') low = 0.1; }
@@ -271,9 +273,9 @@
     else if ((r = /^route(\d+)_depth$/.exec(s))) {
       const route = routes[Number(m[1]) - 1][Number(r[1]) - 1];
       if (route.dest === 'svfcutoff' || route.dest === 'laddercutoff') { low = -60; high = 60; }
-    } else if (/^(delay|phaser|chorus)_feedback$/.test(s)) { low = Math.max(p.min, -70); high = 70; }
-    else if (s === 'delay_mix') high = 70;
-    else if (s === 'ring_mix' || s === 'tracker_mix') high = 75;
+    } else if (/^(delay2?|phaser|chorus)_feedback$/.test(s)) { low = Math.max(p.min, -70); high = 70; }
+    else if (/^delay2?_mix$/.test(s)) high = 70;
+    else if (s === 'ring_mix') high = 75;
     else if (s === 'reverb_decay') high = 8;
     else if (s === 'reverb_mix') high = 60;
     else if (s === 'detune') high = 25;                         // this tool's rule: unison stays in tune

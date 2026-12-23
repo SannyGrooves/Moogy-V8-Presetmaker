@@ -104,14 +104,11 @@ To write your own, start from `weights.example.json`.
 
 ## Compatibility
 
-The parameter table (`src/params.js`) has 805 parameters, taken from Moogy-V8 1.3 on 8 December
-2026. The plug-in has gained parameters since: its source now lists 821. Until the table is
-updated, a C++ validator built from the current source rejects the `.polypreset` files. With that
-validator present:
+Made for Moogy-V8 1.3 as of 23 December 2026: 821 parameters, 792 of them stored in presets. If the
+plug-in's parameters change, rebuild the table with `python tools/build_params.py` and run the tests.
 
-- `make` and `fresh` still write the files, but report them as failed and end with exit code 1. Add
-  `--no-validator` to run only the built-in checks.
-- 4 of the 41 tests fail. See [Tests](#tests).
+Generated presets never use the IR reverb engine, because its impulses come from a folder on your own
+computer.
 
 ## Build the validator (optional)
 
@@ -136,9 +133,8 @@ cmake --build build\validator --config Release
 npm test
 ```
 
-There are 41 tests. Without the validator, the tests that depend on it are skipped or run with the
-JavaScript checks only, and the rest pass. With a validator built from the current plug-in source, 4
-tests fail because of the parameter difference described under [Compatibility](#compatibility).
+All 42 tests pass with the validator built from the current plug-in source. Without it, 2 are skipped
+and a few others run with the JavaScript checks only.
 
 The presets in `tests/fixtures/` are synthetic, not exported from hardware. No real hardware export
 has been tested yet.

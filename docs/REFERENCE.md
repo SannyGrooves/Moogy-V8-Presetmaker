@@ -8,7 +8,7 @@ Makes many preset variations from existing `.m1p` presets, for Moogy-V8 1.3.
 - **`.m1p` out:** the source file with only the paths the plug-in imports changed. Every other
   byte (other synths, sequencer, arpeggiator, effects, unknown lines, `#raw`, line endings) is
   copied as it was.
-- **`.polypreset` out:** the full sound, all 776 preset parameters. Layer 1 is exactly what
+- **`.polypreset` out:** the full sound, all 792 preset parameters. Layer 1 is exactly what
   the plug-in imports from the `.m1p` variation; everything else (unison, glide, FM, wavetable
   position, saturation, effects, tube, reverb, X/Y pad, layers 2 and 3 when asked) is varied
   around Init.
@@ -101,7 +101,8 @@ the validity rules still apply on top.
 Built-in defaults (my judgement, not measured by ear): filters 1.5 (cutoff 1.5, resonance
 1.2), envelopes 1.2 (attack and release 1.2), effects, oscillators, LFOs, tube, pad and layers
 1, reverb 0.8, mixer 0.7, routes 0.7, voice 0.5, and 0.3 for tuning and pitch (oscillator tune
-and octave, unison, voice mode, tracker interval, `a/mono`), 0.5 for the mixer's filter sends.
+and octave, unison, voice mode, `a/mono`), 0.5 for the mixer's filter sends
+and for the low and high cuts of the delays and the reverb.
 
 ### Osc tune (musical tuning)
 
@@ -135,7 +136,7 @@ judgement, not checked by ear.
 
 ### House styles, sound roles and EDM-weights.json
 
-`weights\` has a complete file (all 177 parameter rules, every group, every .m1p path without
+`weights\` has a complete file (all 185 parameter rules, every group, every .m1p path without
 a parameter of its own, and Osc tune with interval weights) for each of: Deep House, Acid House,
 Electro House, Chicago House, Pads, Basslines, Arpeggios and Riffs, Leads, Chords and Stabs.
 `weights\EDM-weights.json` holds all nine as "sets". Used as is, it gives "multi purpose" weights,
@@ -219,21 +220,22 @@ For `.m1p` (checked by the plug-in's own `parse` and `convert` in the validator)
   envelope keeps a sustain or a decay of 0.1 s or more.
 - Safe mode (default) applies the plug-in randomizer's limits, for example resonance ≤ 85%,
   ladder cutoff ≥ 200 Hz, SVF cutoff by mode, Env 1 attack and hold ≤ 2 s, Env 1 decay ≥ 0.1 s,
-  Env 1 release ≤ 4 s, filter Env 2 amount ≥ -5%, routes to cutoff ±60, feedback ±70, delay mix
-  ≤ 70%, ring and tracker mix ≤ 75%, reverb decay ≤ 8 s, reverb mix ≤ 60%. A limit never moves a
+  Env 1 release ≤ 4 s, filter Env 2 amount ≥ -5%, routes to cutoff ±60, feedback ±70, delay
+  and delay 2 mix ≤ 70%, ring mix ≤ 75%, reverb decay ≤ 8 s, reverb mix ≤ 60%. A limit never moves a
   value that is already past it. Pitch routes are not varied (the plug-in's randomizer leaves
   them alone too).
 
 For `.polypreset` (checked in JavaScript against the parameter table, and by the validator with
 the plug-in's own table, `params::limit` and route names):
 
-- All 776 preset parameters, in `parameters.txt` order; choices as their stored names; numbers
+- All 792 preset parameters, in `parameters.txt` order; choices as their stored names; numbers
   as the plug-in writes them (`%.9g`, `.` decimal). Never the output level, clock, tempo or
   multiband controls.
 - Layer 1 on and not muted, no solo, at least one oscillator or the noise audible, a non-silent
   loudness envelope, no route with depth 0 and no route to or from `none`.
 - Never varied at random: layer on/mute/solo, key range, oscillator type (a drawn or
-  wavetable oscillator needs wave data a made-up preset does not have), pitch-bend range; in
+  wavetable oscillator needs wave data a made-up preset does not have), pitch-bend range, the reverb engine and its impulse
+  (the IR engine plays files from a folder on your own computer, so presets stay on the algorithmic reverb); in
   safe mode also the layer level.
 
 ## Tests
@@ -242,7 +244,7 @@ the plug-in's own table, `params::limit` and route names):
 node --test
 ```
 
-41 tests in `tests\`: the reader (every value type, `#raw`, CRLF, repeats, bad lines, limits),
+42 tests in `tests\`: the reader (every value type, `#raw`, CRLF, repeats, bad lines, limits),
 the byte-identical round trip, the importer against hand values (M03 of the
 plug-in's `docs\M1P_IMPORT_PLAN.md`), the importer port against the plug-in's C++ importer on every
 fixture and variation (value by value, route by route), 1,000 random variations through the
@@ -258,7 +260,7 @@ rebuilds them.
 
 | File | What |
 | --- | --- |
-| `src\params.js` | the 805 parameters, generated from `parameters.txt` by `tools\build_params.py` |
+| `src\params.js` | the 821 parameters, generated from `parameters.txt` by `tools\build_params.py` |
 | `src\presetcore.js` | `.polypreset` reading and writing, `limit`, `fromNormalised`, `toNormalised` |
 | `src\m1p.js` | `.m1p` reader/writer and the port of the plug-in's importer |
 | `src\profile.js` | the batch scanner and profile |

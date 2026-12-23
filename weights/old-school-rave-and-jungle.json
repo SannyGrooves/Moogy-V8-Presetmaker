@@ -23,11 +23,12 @@
     "l?_osc?_octave": 0.3,
     "l?_unison": 0.3,
     "l?_voice_mode": 0.3,
-    "l?_tracker_interval": 0.3,
     "l?_*_cutoff": 1.6,
     "l?_*_res": 1.4,
     "l?_env?_attack": 1.2,
     "l?_env?_release": 1.2,
+    "l?_delay*_*cut": 0.5,
+    "global_reverb_*cut": 0.5,
     "l?_detune": 1.4,
     "l?_ring_*": 1.3,
     "l?_phaser_*": 1.3

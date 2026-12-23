@@ -20,7 +20,7 @@ const BASE = {
   lfoWave: 0.6, lfoRate: 1.0, lfoSync: 0.3, lfoDiv: 0.6, lfoMisc: 0.3,
   voiceMode: 0, unison: 0.3, detune: 0.6, glide: 0.2, bend: 0,
   routes: 0.7, fixedRoutes: 0.7, layer: 0, layers23: 0,
-  sat: 0.5, fxlp: 0.5, ring: 0.1, phaser: 0.5, delay: 0.7, pattern: 0.3, tracker: 0, chorus: 0.7,
+  sat: 0.5, fxlp: 0.5, ring: 0.1, phaser: 0.5, delay: 0.7, fxCut: 0.4, chorus: 0.7,
   arpOn: 0, arp: 0, tubeType: 0.2, tubeAmt: 0.7, reverbOn: 0.3, reverbType: 0.5, reverbAmt: 0.8, seq: 0, pad: 0,
   tuneExtra: 0,
 };
@@ -34,10 +34,10 @@ const FILES = {
   },
   'Acid House': {
     intervals: { '0': 4, '-12': 2, '12': 1, '24': 0, '-24': 0.5 },
-    description: 'Bubbling, squelchy TB-303 style lines: ladder cutoff, resonance and envelope amount, filter decay, glide and accent (velocity) move most; one bright oscillator, mono now and then, saturation and pattern filter for squelch.',
+    description: 'Bubbling, squelchy TB-303 style lines: ladder cutoff, resonance and envelope amount, filter decay, glide and accent (velocity) move most; one bright oscillator, mono now and then, saturation for squelch.',
     f: { ladderCutoff: 2.2, ladderRes: 2.0, ladderEnv: 2.2, svfCutoff: 1.2, svfRes: 1.0, svfEnv: 1.2, fD: 1.8, fS: 0.4, fA: 0.3,
          ampA: 0.2, ampD: 1.2, glide: 1.5, voiceMode: 0.3, unison: 0.1, detune: 0.3, velocity: 1.0, keytrack: 0.8,
-         sat: 1.2, tubeAmt: 1.0, drive: 1.0, pattern: 1.2, delay: 1.0, chorus: 0.3, reverbAmt: 0.6, lfoRate: 0.8,
+         sat: 1.2, tubeAmt: 1.0, drive: 1.0, delay: 1.0, chorus: 0.3, reverbAmt: 0.6, lfoRate: 0.8,
          oscWave: 0.3, oscTune: 0.2, oscLevel: 0.4, tuneExtra: 0 },
   },
   'Electro House': {
@@ -51,7 +51,7 @@ const FILES = {
     f: { oscWave: 0.3, oscShape: 0.5, oscWidth: 0.5, oscPos: 0.3, oscFm: 0.1, oscLevel: 0.4, noise: 0.1, drive: 0.3,
          svfCutoff: 1.0, ladderCutoff: 1.0, svfRes: 0.8, ladderRes: 0.8, svfEnv: 0.9, ladderEnv: 0.9,
          ampA: 0.5, ampD: 1.0, ampR: 0.6, fD: 1.0, modEnv: 0.5, lfoWave: 0.3, lfoRate: 0.5, lfoDiv: 0.4, routes: 0.4, fixedRoutes: 0.4,
-         unison: 0.2, detune: 0.4, chorus: 0.6, reverbAmt: 0.6, delay: 0.5, sat: 0.4, tubeAmt: 0.6, phaser: 0.4, ring: 0, pattern: 0.1, tuneExtra: 0 },
+         unison: 0.2, detune: 0.4, chorus: 0.6, reverbAmt: 0.6, delay: 0.5, sat: 0.4, tubeAmt: 0.6, phaser: 0.4, ring: 0, tuneExtra: 0 },
   },
   'Pads': {
     intervals: { '0': 3, '12': 2, '-12': 2, '24': 1.5, '-24': 0.5, '16': 1.5, '28': 1 },
@@ -68,9 +68,9 @@ const FILES = {
          delay: 0.2, phaser: 0.2, sat: 1.2, tubeAmt: 1.2, drive: 1.0, lfoRate: 0.6, noise: 0.1, ring: 0, tuneExtra: 0 },
   },
   'Arpeggios and Riffs': {
-    description: 'Short, repeating melodic patterns: the arpeggiator (mode, rate, octaves, gate, steps) varies, plus plucky decay, filter envelope, delay and pattern filter. Unlock the Arpeggiator group for the arp rules to take effect.',
+    description: 'Short, repeating melodic patterns: the arpeggiator (mode, rate, octaves, gate, steps) varies, plus plucky decay, filter envelope and delay. Unlock the Arpeggiator group for the arp rules to take effect.',
     f: { arpOn: 1.0, arp: 1.3, ampA: 0.3, ampD: 1.5, ampS: 0.8, ampR: 0.8, svfCutoff: 1.6, ladderCutoff: 1.6, svfEnv: 1.5, ladderEnv: 1.5, fD: 1.5,
-         delay: 1.5, reverbAmt: 1.0, pattern: 0.8, lfoRate: 1.0, glide: 0.2, tuneExtra: 5 },
+         delay: 1.5, reverbAmt: 1.0, lfoRate: 1.0, glide: 0.2, tuneExtra: 5 },
   },
   'Leads': {
     intervals: { '0': 4, '12': 3, '-12': 1, '24': 1, '-24': 0 },
@@ -102,9 +102,9 @@ function featureOf(key) {
     [/^lfo\d_wave$/, 'lfoWave'], [/^lfo\d_rate$/, 'lfoRate'], [/^lfo\d_sync$/, 'lfoSync'], [/^lfo\d_division$/, 'lfoDiv'], [/^lfo\d_/, 'lfoMisc'],
     [/^voice_mode$/, 'voiceMode'], [/^unison$/, 'unison'], [/^detune$/, 'detune'], [/^glide$/, 'glide'], [/^bend_range$/, 'bend'],
     [/^route\?\?_depth$/, 'routes'], [/^(on|level|pan|mute|solo|key_low|key_high)$/, 'layer'],
-    [/^sat_/, 'sat'], [/^fxlp_/, 'fxlp'], [/^ring_/, 'ring'], [/^phaser_/, 'phaser'], [/^delay_/, 'delay'], [/^pattern_/, 'pattern'],
-    [/^tracker_/, 'tracker'], [/^chorus_/, 'chorus'], [/^arp_on$/, 'arpOn'], [/^arp_/, 'arp'],
-    [/^reverb_on$/, 'reverbOn'], [/^reverb_type$/, 'reverbType'], [/^reverb_/, 'reverbAmt'], [/^seq_/, 'seq'], [/^xy_/, 'pad'],
+    [/^sat_/, 'sat'], [/^fxlp_/, 'fxlp'], [/^ring_/, 'ring'], [/^phaser_/, 'phaser'], [/^(delay2?|reverb)_(low|high)cut$/, 'fxCut'], [/^delay2?_/, 'delay'],
+    [/^chorus_/, 'chorus'], [/^arp_on$/, 'arpOn'], [/^arp_/, 'arp'],
+    [/^reverb_on$/, 'reverbOn'], [/^reverb_type$/, 'reverbType'], [/^reverb_(engine|ir)$/, 'layer'], [/^reverb_/, 'reverbAmt'], [/^seq_/, 'seq'], [/^xy_/, 'pad'],
     [/^tube_type$/, 'tubeType'], [/^tube_/, 'tubeAmt'],
   ];
   const hit = table.find(([re]) => re.test(k));
