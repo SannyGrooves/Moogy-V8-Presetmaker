@@ -1,0 +1,5 @@
+{
+  "groups": { "filters": 2, "effects": 1.5, "reverb": 0.5, "routes": 0.5 },
+  "params": { "l?_svf_cutoff": 2.5, "l?_*_res": 0.8, "l?_delay_*": 0, "l?_osc?_freq": 0.1 },
+  "paths": { "p/o?/po": 0.1, "p/e2/a": 0.5 }
+}

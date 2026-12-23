@@ -1,0 +1,41 @@
+{
+  "name": "Jersey Club",
+  "description": "Bouncy and punchy: decay and the pattern filter move, small reverb, some pitch bounce.",
+  "defaults": false,
+  "groups": {
+    "oscillators": 1,
+    "mixer": 0.7,
+    "filters": 1.2,
+    "envelopes": 1.5,
+    "lfos": 0.7,
+    "routes": 0.7,
+    "voice": 0.4,
+    "layers23": 1,
+    "effects": 0.8,
+    "arp": 1,
+    "sequencer": 1,
+    "tube": 1,
+    "reverb": 0.5,
+    "pad": 1
+  },
+  "params": {
+    "l?_osc?_freq": 0.4,
+    "l?_osc?_octave": 0.3,
+    "l?_unison": 0.3,
+    "l?_voice_mode": 0.3,
+    "l?_tracker_interval": 0.3,
+    "l?_*_cutoff": 1.2,
+    "l?_*_res": 1,
+    "l?_env?_attack": 0.8,
+    "l?_env?_release": 1.2,
+    "l?_env?_decay": 1.6,
+    "l?_pattern_*": 1.3
+  },
+  "paths": {
+    "p/o?/po": 0.3,
+    "p/o?/oct": 0.3,
+    "a/mono": 0.3,
+    "p/mix/*/fa": 0.5,
+    "p/mix/*/fb": 0.5
+  }
+}

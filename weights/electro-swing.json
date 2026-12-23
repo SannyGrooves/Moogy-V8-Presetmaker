@@ -1,0 +1,42 @@
+{
+  "name": "Electro Swing",
+  "description": "Vintage and playful: plucky envelopes, chorus and tube warmth, little filter or pitch drift.",
+  "defaults": false,
+  "groups": {
+    "oscillators": 0.6,
+    "mixer": 0.7,
+    "filters": 1,
+    "envelopes": 1.3,
+    "lfos": 0.6,
+    "routes": 0.7,
+    "voice": 0.3,
+    "layers23": 1,
+    "effects": 0.8,
+    "arp": 1,
+    "sequencer": 1,
+    "tube": 1.5,
+    "reverb": 1,
+    "pad": 1
+  },
+  "params": {
+    "l?_osc?_freq": 0.15,
+    "l?_osc?_octave": 0.3,
+    "l?_unison": 0.3,
+    "l?_voice_mode": 0.3,
+    "l?_tracker_interval": 0.3,
+    "l?_*_cutoff": 1,
+    "l?_*_res": 0.6,
+    "l?_env?_attack": 1.2,
+    "l?_env?_release": 1.2,
+    "l?_chorus_*": 1.3,
+    "l?_sat_*": 0.8,
+    "l?_env?_decay": 1.4
+  },
+  "paths": {
+    "p/o?/po": 0.3,
+    "p/o?/oct": 0.3,
+    "a/mono": 0.3,
+    "p/mix/*/fa": 0.5,
+    "p/mix/*/fb": 0.5
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Drum & Bass",
+  "description": "Liquid to rolling D&B: moving filters and LFOs for reese and pad motion, wide unison, steady tuning.",
+  "defaults": false,
+  "groups": {
+    "oscillators": 1,
+    "mixer": 0.7,
+    "filters": 1.8,
+    "envelopes": 1.2,
+    "lfos": 1.3,
+    "routes": 1,
+    "voice": 0.5,
+    "layers23": 1,
+    "effects": 1.2,
+    "arp": 1,
+    "sequencer": 1,
+    "tube": 1,
+    "reverb": 1,
+    "pad": 1.2
+  },
+  "params": {
+    "l?_osc?_freq": 0.2,
+    "l?_osc?_octave": 0.3,
+    "l?_unison": 0.5,
+    "l?_voice_mode": 0.3,
+    "l?_tracker_interval": 0.3,
+    "l?_*_cutoff": 1.8,
+    "l?_*_res": 1.2,
+    "l?_env?_attack": 1.2,
+    "l?_env?_release": 1.2,
+    "l?_detune": 1.5,
+    "l?_sat_*": 1.3
+  },
+  "paths": {
+    "p/o?/po": 0.3,
+    "p/o?/oct": 0.3,
+    "a/mono": 0.3,
+    "p/mix/*/fa": 0.5,
+    "p/mix/*/fb": 0.5
+  }
+}

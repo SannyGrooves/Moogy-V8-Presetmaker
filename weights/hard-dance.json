@@ -1,0 +1,41 @@
+{
+  "name": "Hard Dance",
+  "description": "Raw festival leads: saturation, tube and detune move a lot, short reverb, tight envelopes.",
+  "defaults": false,
+  "groups": {
+    "oscillators": 1,
+    "mixer": 0.8,
+    "filters": 1.5,
+    "envelopes": 0.8,
+    "lfos": 0.8,
+    "routes": 0.7,
+    "voice": 0.5,
+    "layers23": 1,
+    "effects": 1.2,
+    "arp": 1,
+    "sequencer": 1,
+    "tube": 1.3,
+    "reverb": 0.6,
+    "pad": 1
+  },
+  "params": {
+    "l?_osc?_freq": 0.3,
+    "l?_osc?_octave": 0.3,
+    "l?_unison": 0.6,
+    "l?_voice_mode": 0.3,
+    "l?_tracker_interval": 0.3,
+    "l?_*_cutoff": 1.5,
+    "l?_*_res": 1.2,
+    "l?_env?_attack": 1.2,
+    "l?_env?_release": 0.8,
+    "l?_sat_*": 1.6,
+    "l?_detune": 1.6
+  },
+  "paths": {
+    "p/o?/po": 0.3,
+    "p/o?/oct": 0.3,
+    "a/mono": 0.3,
+    "p/mix/*/fa": 0.5,
+    "p/mix/*/fb": 0.5
+  }
+}

@@ -1,0 +1,24 @@
+# Build output of the C++ validator
+build/
+
+# Generated presets and profiles
+out/
+
+# Local backups, temporary and editor files
+.backup-*/
+*.tmp
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+__pycache__/
+node_modules/
+
+# Local secrets, should there ever be any
+.env
+.env.*
+
+# Kept on this PC only: third-party preset data and pack listings
+analysis/
+weights/*.csv

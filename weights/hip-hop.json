@@ -1,0 +1,44 @@
+{
+  "name": "Hip Hop",
+  "description": "Dusty lo-fi: the effect low-pass, tube and saturation vary; tuning, unison and ring mod barely.",
+  "defaults": false,
+  "groups": {
+    "oscillators": 1,
+    "mixer": 0.7,
+    "filters": 0.8,
+    "envelopes": 1,
+    "lfos": 0.6,
+    "routes": 0.7,
+    "voice": 0.3,
+    "layers23": 1,
+    "effects": 0.8,
+    "arp": 1,
+    "sequencer": 1,
+    "tube": 1.5,
+    "reverb": 0.8,
+    "pad": 1
+  },
+  "params": {
+    "l?_osc?_freq": 0.15,
+    "l?_osc?_octave": 0.3,
+    "l?_unison": 0.2,
+    "l?_voice_mode": 0.3,
+    "l?_tracker_interval": 0.3,
+    "l?_*_cutoff": 0.8,
+    "l?_*_res": 0.6,
+    "l?_env?_attack": 1.2,
+    "l?_env?_release": 1.2,
+    "l?_fxlp_cutoff": 1.5,
+    "l?_sat_*": 1.2,
+    "l?_chorus_*": 1.2,
+    "l?_ring_*": 0.3,
+    "l?_detune": 0.8
+  },
+  "paths": {
+    "p/o?/po": 0.3,
+    "p/o?/oct": 0.3,
+    "a/mono": 0.3,
+    "p/mix/*/fa": 0.5,
+    "p/mix/*/fb": 0.5
+  }
+}

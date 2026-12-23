@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moogy-V8 bulk preset maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #16181c; --panel: #1f2228; --line: #30343c; --text: #e6e6e6; --dim: #9aa0aa; --accent: #e0a030; --bad: #e06050; --good: #60c080; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; }
+  header h1 { font-size: 18px; margin: 0; }
+  header span { color: var(--dim); }
+  main { display: grid; grid-template-columns: 360px 1fr; gap: 0; min-height: calc(100vh - 58px); }
+  aside { border-right: 1px solid var(--line); padding: 16px 20px; overflow: auto; }
+  section.view { padding: 16px 24px; overflow: auto; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 18px 0 8px; }
+  h2:first-child { margin-top: 0; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0; }
+  label.check { justify-content: flex-start; }
+  input[type=number], input[type=text], select { width: 130px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; }
+  button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .locks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .locks label { margin: 2px 0; }
+  .dim { color: var(--dim); }
+  .bad { color: var(--bad); }
+  .good { color: var(--good); }
+  progress { width: 100%; height: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 500; position: sticky; top: 0; background: var(--bg); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+  pre.diff { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; white-space: pre-wrap; word-break: break-all; }
+  .del { color: var(--bad); } .add { color: var(--good); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+  .tabs button.on { border-color: var(--accent); color: var(--accent); }
+  .bar { height: 6px; background: var(--accent); border-radius: 3px; }
+  #log { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--dim); white-space: pre-wrap; max-height: 160px; overflow: auto; }
+</style>
+</head>
+<body>
+<header><h1>Moogy-V8 bulk preset maker</h1><span>.m1p in, .m1p and .polypreset out. Offline; nothing leaves this computer.</span></header>
+<main>
+<aside>
+  <h2>1. Select presets</h2>
+  <div class="row">
+    <button id="pickFiles">Files…</button>
+    <button id="pickFolder">Folder…</button>
+    <input id="fileInput" type="file" multiple accept=".m1p" hidden>
+  </div>
+  <label class="check"><input type="checkbox" id="recursive"> Include sub-folders</label>
+  <div id="selection" class="dim">No files selected.</div>
+
+  <h2>2. Scan</h2>
+  <label>Files per batch <input type="number" id="batch" value="50" min="1"></label>
+  <label>Synth in the file <select id="synth"><option>1</option><option>2</option><option>3</option></select></label>
+  <div class="row"><button id="scan" class="primary" disabled>Scan</button><button id="cancel" disabled>Cancel</button></div>
+  <progress id="progress" value="0" max="1"></progress>
+  <div id="log"></div>
+
+  <h2>3. Generate</h2>
+  <label>Variations per preset <input type="number" id="count" value="20" min="1"></label>
+  <label>Seed <input type="text" id="seed" value="1"></label>
+  <label>Amount (% of travel) <input type="number" id="amount" value="10" min="0.1" max="50" step="0.1"></label>
+  <label>Mode <select id="mode"><option value="mutate">mutate</option><option value="blend">blend</option><option value="profile">profile</option></select></label>
+  <label>Output <select id="format"><option value="both">both</option><option value="m1p">.m1p</option><option value="polypreset">.polypreset</option></select></label>
+  <label>Layers on in .polypreset <select id="layers"><option>1</option><option>2</option><option>3</option></select></label>
+  <label class="check"><input type="checkbox" id="wild"> Wild (no safe limits)</label>
+  <div class="dim">Locked groups stay as they are:</div>
+  <div class="locks" id="locks"></div>
+  <h2>Weights</h2>
+  <div class="dim">1 = the amount as set, 0 = never changes, up to 3 on the slider (10 by typing). The most specific rule wins: path, then parameter, then group.</div>
+  <div class="row">
+    <button id="weightsImport">Import weights.json…</button><button id="weightsExport">Export weights.json</button>
+    <input id="weightsFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div class="row"><button id="weightsDefault">Defaults</button><button id="weightsFlat">All 1</button></div>
+  <label id="setRow" style="display:none">Set <select id="weightsSet"></select></label>
+  <div style="border:1px solid #8884;border-radius:6px;padding:6px;margin:6px 0">
+    <b>Osc tune</b>
+    <label class="check"><input type="checkbox" id="tuneMusical" checked> Musical tuning: every oscillator on 0, ±12 or ±24 semitones</label>
+    <div class="wrow" style="display:grid;grid-template-columns:1fr 90px 46px;gap:6px;align-items:center">
+      <span>Extra intervals ±6, ±16, ±28 <span class="dim">(% chance)</span></span>
+      <input type="range" id="tuneExtraRange" min="0" max="100" step="1" value="0">
+      <input type="number" id="tuneExtra" min="0" max="100" step="1" value="0" style="width:46px;padding:2px">
+    </div>
+    <div class="dim">How often a tune moves is set by the Osc Frequency weight.</div>
+    <div class="dim" style="margin:6px 0 2px">Interval weights <span class="dim">(how likely each interval is inside its set; 0 = never)</span></div>
+    <div id="tuneWeights"></div>
+  </div>
+  <div id="weightsSliders"></div>
+  <div class="row" style="align-items:center">
+    <select id="ruleKind" style="width:90px"><option value="params">parameter</option><option value="paths">.m1p path</option></select>
+    <input type="text" id="rulePattern" placeholder="l?_svf_cutoff or p/o?/po" style="width:150px">
+    <button id="ruleAdd">Add</button>
+  </div>
+  <div id="weightsError" class="bad"></div>
+  <div class="row"><button id="preview" disabled>Preview</button><button id="write" class="primary" disabled>Write to a folder…</button></div>
+  <div id="writeResult"></div>
+  <h2>4. Or: generate from the weights alone</h2>
+  <div class="dim">No source files needed. Every preset starts from a neutral Init patch and each setting moves away from it by the spread times its weight. Uses the seed, output, layers, locks and weights above.</div>
+  <label>Name <input type="text" id="freshName" placeholder="from the weights file, or From weights"></label>
+  <label>Presets to make <input type="number" id="freshCount" value="50" min="1"></label>
+  <label>Spread (% of travel) <input type="number" id="freshAmount" value="50" min="0.1" max="50" step="0.1"></label>
+  <div class="row"><button id="fresh" class="primary">Generate from weights…</button></div>
+  <div id="freshResult"></div>
+</aside>
+<section class="view">
+  <div class="tabs"><button data-tab="profile" class="on">Profile</button><button data-tab="params">Plug-in units</button><button data-tab="preview">Preview</button><button data-tab="refused">Refused</button></div>
+  <div id="tab-profile"><p class="dim">Scan a selection to see which paths its presets use.</p></div>
+  <div id="tab-params" hidden></div>
+  <div id="tab-preview" hidden><p class="dim">Press Preview to see the first variations as a diff against their source.</p></div>
+  <div id="tab-refused" hidden></div>
+</section>
+</main>
+<script src="src/params.js"></script>
+<script src="src/presetcore.js"></script>
+<script src="src/m1p.js"></script>
+<script src="src/profile.js"></script>
+<script src="src/generate.js"></script>
+<script src="src/run.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const G = MoogyGenerate, R = MoogyRun, M = MoogyM1p;
+let entries = [];          // { name, key, file: File }
+let profile = null, cancelled = false, busy = false;
+
+const LOCK_LABELS = { oscillators: 'Oscillators', mixer: 'Mixer', filters: 'Filters', envelopes: 'Envelopes', lfos: 'LFOs', routes: 'Routes',
+  voice: 'Voice', layers23: 'Layers 2 and 3', effects: 'Effects', arp: 'Arpeggiator', sequencer: 'Sequencer', tube: 'Tube', reverb: 'Reverb', pad: 'X/Y pad' };
+$('locks').innerHTML = G.GROUPS.map(g => '<label class="check"><input type="checkbox" value="' + g + '"' + (G.DEFAULT_LOCKS.includes(g) ? ' checked' : '') + '> ' + LOCK_LABELS[g] + '</label>').join('');
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = v => (v === undefined || v === null ? '' : Number.isInteger(v) ? String(v) : String(Number(Number(v).toPrecision(5))));
+const log = t => { $('log').textContent += t + '\n'; $('log').scrollTop = 1e9; };
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['profile', 'params', 'preview', 'refused'].forEach(t => { $('tab-' + t).hidden = t !== b.dataset.tab; });
+});
+const showTab = t => document.querySelector('.tabs button[data-tab="' + t + '"]').click();
+
+function setSelection(list) {
+  const seen = new Set();
+  entries = list.filter(e => (seen.has(e.key) ? false : (seen.add(e.key), true))).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  profile = null;
+  $('selection').textContent = entries.length ? entries.length + ' .m1p file(s) selected.' : 'No .m1p files found.';
+  $('scan').disabled = !entries.length;
+  $('preview').disabled = $('write').disabled = true;
+}
+
+$('pickFiles').onclick = () => $('fileInput').click();
+$('fileInput').onchange = () => setSelection([...$('fileInput').files].filter(f => /\.m1p$/i.test(f.name)).map(f => ({ name: f.name, key: f.name, file: f })));
+$('pickFolder').onclick = async () => {
+  if (!window.showDirectoryPicker) { alert('This browser cannot open folders. Use Chrome or Edge, or pick files.'); return; }
+  let dir;
+  try { dir = await window.showDirectoryPicker({ mode: 'read' }); } catch (e) { return; }
+  const list = [], recursive = $('recursive').checked;
+  async function walk(handle, rel) {
+    const items = [];
+    for await (const [name, h] of handle.entries()) items.push([name, h]);
+    items.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    for (const [name, h] of items) {
+      if (name.startsWith('.')) continue;
+      const r = rel ? rel + '/' + name : name;
+      if (h.kind === 'directory') { if (recursive) await walk(h, r); }
+      else if (/\.m1p$/i.test(name)) list.push({ name, key: r, file: await h.getFile() });
+    }
+  }
+  await walk(dir, '');
+  setSelection(list);
+};
+
+// ---------------------------------------------------------------- weights: sliders, import, export
+// The sliders hold the whole set of weights ({ groups, params, paths }), starting from the defaults.
+const KIND_LABELS = { groups: 'Groups', params: 'Parameters', paths: '.m1p paths' };
+let weights = plainWeights(G.normaliseWeights());
+function plainWeights(w) { return { tuning: Object.assign({}, w.tuning, { weights: Object.assign({}, w.tuning.weights) }), groups: Object.assign({}, w.groups), params: Object.assign({}, w.params), paths: Object.assign({}, w.paths) }; }
+function renderWeights() {
+  let html = '';
+  for (const kind of ['groups', 'params', 'paths']) {
+    const names = Object.keys(weights[kind]);
+    if (kind === 'groups') G.GROUPS.forEach(g => { if (!(g in weights.groups)) weights.groups[g] = 1; });
+    html += '<div class="dim" style="margin:8px 0 2px">' + KIND_LABELS[kind] + '</div>';
+    (kind === 'groups' ? G.GROUPS : names).forEach(name => {
+      const v = weights[kind][name];
+      html += '<div class="wrow" style="display:grid;grid-template-columns:1fr 90px 46px 18px;gap:6px;align-items:center;margin:2px 0">' +
+        '<span title="' + esc(kind === 'groups' ? name : G.ruleLabel(kind, name) + '  —  rule: ' + name) + '" style="overflow:hidden;line-height:1.2">' +
+          esc(kind === 'groups' ? LOCK_LABELS[name] : G.ruleLabel(kind, name).replace(/ \(\.m1p\)$/, '')) +
+          (kind === 'groups' ? '' : '<br><code class="dim" style="font-size:10.5px">' + esc(name) + '</code>') + '</span>' +
+        '<input type="range" min="0" max="3" step="0.05" value="' + Math.min(3, v) + '" data-kind="' + kind + '" data-name="' + esc(name) + '">' +
+        '<input type="number" min="0" max="10" step="0.05" value="' + v + '" data-kind="' + kind + '" data-name="' + esc(name) + '" style="width:46px;padding:2px">' +
+        (kind === 'groups' ? '<span></span>' : '<button title="Remove this rule" data-remove="' + kind + '" data-name="' + esc(name) + '" style="padding:0 4px">×</button>') + '</div>';
+    });
+  }
+  $('weightsSliders').innerHTML = html;
+  $('tuneMusical').checked = weights.tuning.musical;
+  $('tuneExtra').value = $('tuneExtraRange').value = weights.tuning.extra;
+  $('tuneExtra').disabled = $('tuneExtraRange').disabled = !weights.tuning.musical;
+  const tw = weights.tuning.weights || {};
+  $('tuneWeights').innerHTML = [['Base', G.TUNE_BASE], ['Extra', G.TUNE_EXTRA]].map(([label, set]) =>
+    set.map(c => '<div class="wrow" style="display:grid;grid-template-columns:1fr 90px 46px;gap:6px;align-items:center;margin:2px 0">' +
+      '<span>' + label + ' ' + (c > 0 ? '+' : c === 0 ? '±' : '') + c + ' st</span>' +
+      '<input type="range" min="0" max="5" step="0.1" value="' + Math.min(5, tw[String(c)]) + '" data-tune="' + c + '"' + (weights.tuning.musical ? '' : ' disabled') + '>' +
+      '<input type="number" min="0" max="10" step="0.1" value="' + tw[String(c)] + '" data-tune="' + c + '" style="width:46px;padding:2px"' + (weights.tuning.musical ? '' : ' disabled') + '></div>').join('')).join('');
+  $('tuneWeights').querySelectorAll('input').forEach(inp => inp.oninput = () => {
+    let v = Number(inp.value);
+    if (!Number.isFinite(v)) return;
+    v = Math.min(10, Math.max(0, v));
+    weights.tuning.weights[inp.dataset.tune] = v;
+    const row = inp.closest('.wrow');
+    if (inp.type === 'range') row.querySelector('input[type=number]').value = v;
+    else row.querySelector('input[type=range]').value = Math.min(5, v);
+  });
+  $('weightsSliders').querySelectorAll('input').forEach(inp => inp.oninput = () => {
+    let v = Number(inp.value);
+    if (!Number.isFinite(v)) return;
+    v = Math.min(10, Math.max(0, v));
+    weights[inp.dataset.kind][inp.dataset.name] = v;
+    const row = inp.closest('.wrow');
+    if (inp.type === 'range') row.querySelector('input[type=number]').value = v;
+    else row.querySelector('input[type=range]').value = Math.min(3, v);
+  });
+  $('weightsSliders').querySelectorAll('button[data-remove]').forEach(btn => btn.onclick = () => {
+    delete weights[btn.dataset.remove][btn.dataset.name]; renderWeights();
+  });
+}
+let weightsName = '';
+function setWeights(w, keepSets) {
+  if (!keepSets) $('setRow').style.display = 'none';
+  try { weights = plainWeights(G.normaliseWeights(w)); weightsName = w && typeof w.name === 'string' ? w.name : ''; $('weightsError').textContent = ''; renderWeights(); }
+  catch (e) { $('weightsError').textContent = 'Weights: ' + e.message; }
+}
+$('tuneMusical').onchange = () => { weights.tuning.musical = $('tuneMusical').checked; renderWeights(); };
+[$('tuneExtra'), $('tuneExtraRange')].forEach(inp => inp.oninput = () => {
+  const v = Number(inp.value);
+  if (!Number.isFinite(v)) return;
+  weights.tuning.extra = Math.min(100, Math.max(0, v));
+  (inp.id === 'tuneExtra' ? $('tuneExtraRange') : $('tuneExtra')).value = weights.tuning.extra;
+});
+$('weightsDefault').onclick = () => setWeights(undefined);
+$('weightsFlat').onclick = () => setWeights({ defaults: false });
+$('ruleAdd').onclick = () => {
+  const pattern = $('rulePattern').value.trim(), kind = $('ruleKind').value;
+  if (!pattern) return;
+  if (!(pattern in weights[kind])) weights[kind][pattern] = 1;
+  $('rulePattern').value = ''; renderWeights();
+};
+$('weightsImport').onclick = () => $('weightsFile').click();
+// A file with "sets" (EDM-weights.json): the Set list picks one; the first entry is the file's own top level.
+let weightsBundle = null;
+$('weightsSet').onchange = () => setWeights(G.pickSet(weightsBundle, $('weightsSet').value), true);
+$('weightsFile').onchange = async () => {
+  const f = $('weightsFile').files[0];
+  if (!f) return;
+  let w = null;
+  try { w = JSON.parse(await f.text()); } catch (e) { $('weightsError').textContent = 'Weights: ' + f.name + ' is not JSON: ' + e.message; }
+  if (w) {
+    const names = G.setNames(w);
+    weightsBundle = names.length ? w : null;
+    try {
+      if (names.length) G.normaliseWeights(w);
+      setWeights(names.length ? G.pickSet(w, '') : w, names.length > 0);
+      $('weightsSet').innerHTML = names.length ? '<option value="">' + esc((w.name || 'File') + ': multi purpose') + '</option>' + names.map(n => '<option>' + esc(n) + '</option>').join('') : '';
+      $('setRow').style.display = names.length ? '' : 'none';
+    } catch (e) { $('weightsError').textContent = 'Weights: ' + e.message; }
+  }
+  $('weightsFile').value = '';
+};
+// The export holds every rule, so it means the same thing on its own: "defaults": false.
+$('weightsExport').onclick = () => download('weights.json', JSON.stringify(Object.assign({ defaults: false }, weights), null, 2) + '\n');
+function readWeights() {
+  $('weightsError').textContent = '';
+  try { const w = Object.assign({ defaults: false }, weights); G.normaliseWeights(w); return w; }
+  catch (e) { $('weightsError').textContent = 'Weights: ' + e.message; throw e; }
+}
+renderWeights();
+function settings() {
+  return {
+    weights: readWeights(),
+    count: Number($('count').value), seed: $('seed').value, amount: Number($('amount').value) / 100, mode: $('mode').value,
+    format: $('format').value, synth: Number($('synth').value), layers: Number($('layers').value), wild: $('wild').checked,
+    locks: [...document.querySelectorAll('#locks input:checked')].map(i => i.value), batch: Number($('batch').value),
+  };
+}
+const io = {
+  read: async e => new Uint8Array(await e.file.arrayBuffer()),
+  progress: ev => {
+    if (ev.stage === 'scan') { $('progress').value = ev.done / ev.total; log('batch ' + ev.batch + '/' + ev.batches + ': ' + ev.files + ' read, ' + ev.refused + ' refused'); }
+    else $('progress').value = ev.done / ev.total;
+  },
+  cancelled: () => cancelled,
+};
+function setBusy(b) {
+  busy = b;
+  $('fresh').disabled = b;
+  ['scan', 'preview', 'write', 'pickFiles', 'pickFolder'].forEach(id => { $(id).disabled = b || (id !== 'pickFiles' && id !== 'pickFolder' && !entries.length) || ((id === 'preview' || id === 'write') && !profile); });
+  $('cancel').disabled = !b;
+}
+$('cancel').onclick = () => { cancelled = true; };
+
+$('scan').onclick = async () => {
+  cancelled = false; setBusy(true); $('log').textContent = '';
+  try {
+    profile = await R.scan(entries, { batch: $('batch').value, synth: Number($('synth').value) }, io);
+    log('done: ' + profile.files + ' scanned, ' + profile.refused.length + ' refused');
+    renderProfile();
+  } catch (e) { log(e.cancelled ? 'cancelled' : 'error: ' + e.message); profile = null; }
+  setBusy(false);
+};
+
+function histText(h) {
+  if (!h) return '';
+  const total = Object.values(h).reduce((a, b) => a + b, 0);
+  return Object.entries(h).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => esc(k) + ' <span class="dim">' + Math.round(100 * n / total) + '%</span>').join(', ');
+}
+function renderProfile() {
+  const prefix = '/p/part/t/' + profile.synth + '/';
+  const rows = Object.entries(profile.paths).filter(([p]) => p.startsWith(prefix));
+  $('tab-profile').innerHTML = '<p>' + profile.files + ' file(s), ' + rows.length + ' paths in synth ' + profile.synth + '. <input type="text" id="filter" placeholder="filter paths" style="width:200px"> ' +
+    '<button id="dlProfile">Save profile.json</button> <button id="dlProfileMd">Save profile.md</button></p>' +
+    '<table><thead><tr><th>Path</th><th>Presence</th><th>Type</th><th>Min</th><th>Max</th><th>Mean</th><th>Std-dev</th><th>Values / slots</th></tr></thead><tbody>' +
+    rows.map(([p, s]) => '<tr data-p="' + esc(p) + '"><td><code>' + esc(p.slice(prefix.length)) + '</code></td><td><div class="bar" style="width:' + Math.round(60 * s.presence) + 'px"></div>' + Math.round(100 * s.presence) + '%</td><td>' +
+      Object.keys(s.types).join('/') + (s.integer ? ' (whole)' : '') + '</td><td class="num">' + fmt(s.min) + '</td><td class="num">' + fmt(s.max) + '</td><td class="num">' + fmt(s.mean) + '</td><td class="num">' + fmt(s.std) +
+      '</td><td>' + (s.slotCodes ? histText(s.slotCodes) : histText(s.histogram)) + '</td></tr>').join('') + '</tbody></table>';
+  $('filter').oninput = () => { const f = $('filter').value.toLowerCase(); document.querySelectorAll('#tab-profile tbody tr').forEach(tr => { tr.hidden = f && tr.dataset.p.toLowerCase().indexOf(f) < 0; }); };
+  $('dlProfile').onclick = () => download('profile.json', JSON.stringify(profile, null, 1));
+  $('dlProfileMd').onclick = () => download('profile.md', MoogyProfile.toMarkdown(profile));
+  $('tab-params').innerHTML = '<table><thead><tr><th>Parameter</th><th>Unit</th><th>Presence</th><th>Min</th><th>Max</th><th>Mean</th><th>Std-dev</th></tr></thead><tbody>' +
+    Object.entries(profile.params).map(([id, s]) => '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.unit || '') + '</td><td>' + Math.round(100 * s.presence) + '%</td><td class="num">' + fmt(s.min) + '</td><td class="num">' + fmt(s.max) + '</td><td class="num">' + fmt(s.mean) + '</td><td class="num">' + fmt(s.std) + '</td></tr>').join('') + '</tbody></table>';
+  $('tab-refused').innerHTML = profile.refused.length ? '<table><thead><tr><th>File</th><th>Why</th></tr></thead><tbody>' + profile.refused.map(r => '<tr><td>' + esc(r.file) + '</td><td>' + esc(r.reason) + '</td></tr>').join('') + '</tbody></table>' : '<p class="dim">No file was refused.</p>';
+  showTab('profile');
+}
+
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Lines that differ between the source and a variation (same line count: only values change).
+function lineDiff(a, b) {
+  const la = a.split('\n'), lb = b.split('\n'), out = [];
+  for (let i = 0; i < Math.max(la.length, lb.length); ++i)
+    if (la[i] !== lb[i]) out.push('<span class="del">- ' + esc(la[i] || '') + '</span>\n<span class="add">+ ' + esc(lb[i] || '') + '</span>');
+  return out.join('\n');
+}
+
+$('preview').onclick = async () => {
+  setBusy(true);
+  try {
+    const s = G.normaliseSettings(settings()), refusedKeys = new Set(profile.refused.map(r => r.file));
+    const pick = entries.filter(e => !refusedKeys.has(e.key)).slice(0, s.mode === 'blend' ? 50 : 3);
+    const sources = [];
+    for (const e of pick) { const src = G.prepareSource(e.name, await io.read(e), s.synth, e.key); if (!src.error) sources.push(src); }
+    const ctx = { settings: s, profile, sources };
+    let html = '';
+    for (const src of sources.slice(0, 3)) for (let i = 0; i < Math.min(3, s.count); ++i) {
+      const v = G.makeM1pVariation(src, i, ctx);
+      const check = G.validateM1p(v.text, src, s.synth);
+      const poly = G.makePolyVariation(src, M.parse(v.text).file, i, ctx);
+      const pcheck = G.validatePolypreset(poly.text);
+      html += '<h2>' + esc(src.key) + ' – variation ' + (i + 1) + (v.partner ? ' (blended with ' + esc(v.partner) + ')' : '') + '</h2>' +
+        '<p>.m1p: ' + v.changes.length + ' change(s)' + (v.repairs.length ? ', ' + v.repairs.length + ' repair(s)' : '') + ', check <span class="' + (check.ok ? 'good">passed' : 'bad">failed: ' + esc(check.problems.join('; '))) + '</span>. ' +
+        '.polypreset: ' + poly.changes.length + ' parameter(s) changed beyond layer 1, check <span class="' + (pcheck.ok ? 'good">passed' : 'bad">failed') + '</span>.</p>' +
+        '<pre class="diff">' + (lineDiff(M.bytesToBinary(src.file.text), v.text) || 'no change') + '</pre>';
+    }
+    $('tab-preview').innerHTML = html || '<p class="dim">No usable source.</p>';
+    showTab('preview');
+  } catch (e) { $('tab-preview').innerHTML = '<p class="bad">' + esc(e.message) + '</p>'; showTab('preview'); }
+  setBusy(false);
+};
+
+// createWritable writes to a temporary file that replaces the target only on close().
+function folderWriter(runDir) {
+  return async (rel, bytes) => {
+    const parts = rel.split('/'), name = parts.pop();
+    let d = runDir;
+    for (const p of parts) d = await d.getDirectoryHandle(p, { create: true });
+    const fh = await d.getFileHandle(name, { create: true });
+    const w = await fh.createWritable();
+    await w.write(bytes); await w.close();
+    const back = new Uint8Array(await (await fh.getFile()).arrayBuffer());
+    if (back.length !== bytes.length || back.some((x, i) => x !== bytes[i])) throw new Error('the written file did not read back correctly: ' + rel);
+  };
+}
+// The run folder inside `out`; null if it exists, has files and the user does not want to write over them.
+async function runFolder(out, id) {
+  try {
+    const d = await out.getDirectoryHandle(id);
+    if ((await d.entries().next()).done === false && !confirm(id + ' already exists. Write over its files? Nothing is deleted.')) return null;
+    return d;
+  } catch (e) { return out.getDirectoryHandle(id, { create: true }); }
+}
+
+$('fresh').onclick = async () => {
+  if (!window.showDirectoryPicker) { alert('Writing needs Chrome or Edge (File System Access API). Use the command line instead: node bulk.js fresh --weights <file.json>'); return; }
+  let opts, id, out;
+  try {
+    const s = settings();
+    opts = Object.assign({}, s, { name: $('freshName').value.trim() || weightsName || undefined, count: Number($('freshCount').value), amount: Number($('freshAmount').value) / 100 });
+    id = R.freshRunId(R.freshEntries(opts), G.normaliseSettings(R.freshOptions(opts)));
+  } catch (e) { return; }   // the weights panel shows why
+  try { out = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return; }
+  cancelled = false; setBusy(true); $('freshResult').textContent = '';
+  try {
+    const runDir = await runFolder(out, id);
+    if (!runDir) { setBusy(false); return; }
+    const writeIo = Object.assign({}, io, { write: folderWriter(runDir) });
+    const report = await R.makeFromWeights(Object.assign({ runId: id }, opts), writeIo);
+    report.validator.cpp = { ran: false, reason: 'the page cannot run it: run "node bulk.js validate ' + id + '"' };
+    await R.writeReport(report, writeIo);
+    $('freshResult').innerHTML = '<p class="' + (report.validator.js.failed ? 'bad' : 'good') + '">Wrote ' + report.validator.js.m1p + ' .m1p and ' + report.validator.js.polypreset +
+      ' .polypreset to ' + esc(id) + '. ' + report.validator.js.failed + ' failed the checks and were not written.</p>';
+  } catch (e) { $('freshResult').innerHTML = '<p class="bad">' + esc(e.cancelled ? 'Cancelled.' : e.message) + '</p>'; }
+  setBusy(false);
+};
+
+$('write').onclick = async () => {
+  if (!window.showDirectoryPicker) { alert('Writing needs Chrome or Edge (File System Access API). Use the command line instead: node bulk.js make …'); return; }
+  let s, ns, id, out;
+  try { s = settings(); ns = G.normaliseSettings(s); id = R.runId(entries, ns); } catch (e) { return; }   // the weights panel shows why
+  try { out = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return; }
+  cancelled = false; setBusy(true); $('writeResult').textContent = '';
+  try {
+    const runDir = await runFolder(out, id);
+    if (!runDir) { setBusy(false); return; }
+    const writeIo = Object.assign({}, io, { write: folderWriter(runDir) });
+    const report = await R.make(entries, Object.assign({ runId: id, profile }, s), writeIo);
+    report.validator.cpp = { ran: false, reason: 'the page cannot run it: run "node bulk.js validate ' + id + ' --sources <folder>"' };
+    await R.writeReport(report, writeIo);
+    $('writeResult').innerHTML = '<p class="' + (report.validator.js.failed ? 'bad' : 'good') + '">Wrote ' + report.validator.js.m1p + ' .m1p and ' + report.validator.js.polypreset +
+      ' .polypreset to ' + esc(id) + '. ' + report.validator.js.failed + ' failed the checks and were not written.</p><p class="dim">For the C++ check: node bulk.js validate &lt;that folder&gt; --sources &lt;your .m1p folder&gt;</p>';
+  } catch (e) { $('writeResult').innerHTML = '<p class="bad">' + esc(e.cancelled ? 'Cancelled.' : e.message) + '</p>'; }
+  setBusy(false);
+};
+</script>
+</body>
+</html>

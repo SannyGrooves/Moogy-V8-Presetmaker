@@ -1,0 +1,14 @@
+{
+  "name": "moogy-v8-presetmaker",
+  "version": "1.0.0",
+  "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/SannyGrooves/Moogy-V8-Presetmaker.git" },
+  "description": "Bulk preset maker for Moogy-V8 1.3: .m1p in, .m1p and .polypreset out",
+  "license": "UNLICENSED",
+  "bin": { "moogy-bulk": "bulk.js" },
+  "scripts": {
+    "test": "node --test",
+    "fixtures": "node tests/fixtures/make_fixtures.js"
+  },
+  "engines": { "node": ">=18" }
+}
