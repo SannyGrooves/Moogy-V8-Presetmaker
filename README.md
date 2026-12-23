@@ -11,12 +11,7 @@ weights, and it writes as many new variations as you ask for, as `.m1p` and `.po
 - **Two ways to use it.** A command line tool, and a page that runs offline in Chrome or Edge.
 - **No packages to install.** Plain Node.js.
 
-## Compatibility
-
-The parameter table (`src/params.js`) has 805 parameters, taken from Moogy-V8 1.3 on 8 December
-2026. The plug-in has gained parameters since: its source now lists 821. Until the table is
-updated, the C++ validator built against the current source rejects the `.polypreset` files, and
-4 of the 41 tests fail when that validator is present. See [Tests](#tests).
+![The page, showing a preview of one variation as a diff against its source](docs/images/page.png)
 
 ## Quick start
 
@@ -39,8 +34,27 @@ Make 50 presets from a genre's weights, without any source files:
 node bulk.js fresh --weights weights\tech-house.json --count 50 --seed 1 --out out
 ```
 
-Each run gets its own folder in `out\`, with the presets and a `report.md` that lists what changed
-in every file. Copy the presets into the plug-in's preset folder to use them.
+No presets at hand? Try it on the synthetic ones that come with the tests:
+
+```powershell
+node bulk.js make tests\fixtures\synthetic --count 2 --out out
+```
+
+### What you get
+
+Each run gets its own folder:
+
+```text
+out\fresh-s1-mutate-832bff09\
+  m1p\         Tech House v001.m1p, ...
+  polypreset\  Tech House v001.polypreset, ...
+  report.md    settings, checks and every change, for reading
+  report.json  the same for scripts
+```
+
+To use the presets, copy them into the plug-in's preset folder. On Windows that is
+`%APPDATA%\<manufacturer>\PolySynth\Presets`, where `<manufacturer>` is the company name the plug-in
+was built with.
 
 ### The page
 
@@ -86,6 +100,17 @@ moves it twice as far. `weights/` has ready-made files:
   `--set "Acid House"`
 
 To write your own, start from `weights.example.json`.
+
+## Compatibility
+
+The parameter table (`src/params.js`) has 805 parameters, taken from Moogy-V8 1.3 on 8 December
+2026. The plug-in has gained parameters since: its source now lists 821. Until the table is
+updated, a C++ validator built from the current source rejects the `.polypreset` files. With that
+validator present:
+
+- `make` and `fresh` still write the files, but report them as failed and end with exit code 1. Add
+  `--no-validator` to run only the built-in checks.
+- 4 of the 41 tests fail. See [Tests](#tests).
 
 ## Build the validator (optional)
 
