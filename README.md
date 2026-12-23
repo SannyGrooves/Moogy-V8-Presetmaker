@@ -1,4 +1,5 @@
-# Moogy-V8 preset maker
+# Moogy-V8 preset maker for Moogy-v8 
+https://github.com/SannyGrooves/Moogy-V8/tree/main
 
 A bulk preset maker for the Moogy-V8 synthesizer plug-in. Give it `.m1p` presets, or only a set of
 weights, and it writes as many new variations as you ask for, as `.m1p` and `.polypreset` files.
